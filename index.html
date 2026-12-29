@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alpha Talking AI</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,sans-serif}
+body{background:linear-gradient(160deg,#0b3d2e 0%,#0a2a5e 60%,#071a3a 100%);min-height:100vh;color:white;transition:.3s}
+body.light{background:linear-gradient(160deg,#d1fae5,#dbeafe);color:#111}
+.app{max-width:430px;margin:auto;min-height:100vh;padding:14px;padding-bottom:110px;position:relative}
+/* Glass Icon */
+.glass{background:rgba(255,255,255,.18);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.25);border-radius:14px;width:42px;height:42px;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer}
+.light .glass{background:rgba(255,255,255,.6);border-color:rgba(0,0,0,.08)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.logo{font-weight:900;font-size:20px;display:flex;align-items:center;gap:6px}
+.logo span{width:32px;height:32px;background:#22c55e;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.search{flex:1;background:rgba(255,255,255,.18);backdrop-filter:blur(10px);border-radius:20px;padding:9px 12px;display:flex;gap:6px;font-size:13px;opacity:.9}
+.light .search{background:white}
+.search input{background:none;border:none;outline:none;color:inherit;width:100%;font-size:13px}
+.top-right{display:flex;gap:8px}
+/* Screens */
+.screen{display:none}
+.screen.active{display:block}
+/* Login */
+.login-card{background:rgba(255,255,255,.12);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.2);border-radius:24px;padding:22px;margin-top:28px;text-align:center}
+.light .login-card{background:white;color:#111}
+.login-card h1{font-size:28px}
+.login-card p{opacity:.8;font-size:13px;margin:8px 0 16px}
+.tab{display:flex;background:rgba(0,0,0,.2);border-radius:14px;padding:4px;margin-bottom:12px}
+.tab div{flex:1;padding:9px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:bold}
+.tab div.active{background:white;color:black}
+input{width:100%;padding:13px;margin:7px 0;border-radius:12px;border:1px solid #ddd;font-size:15px;outline:none}
+.btn{width:100%;padding:14px;border:none;border-radius:14px;background:#16a34a;color:white;font-weight:800;font-size:16px;margin-top:10px;cursor:pointer}
+.btn2{background:rgba(255,255,255,.2);color:white}
+.light .btn2{background:#f1f5f9;color:#111}
+.code-box{display:flex;gap:8px;justify-content:center;margin:10px 0}
+.code-box input{width:44px;text-align:center;font-size:20px;font-weight:bold}
+/* Home Topics */
+.welcome{margin:18px 0 12px}
+.welcome h2{font-size:22px}
+.welcome p{opacity:.75;font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:rgba(255,255,255,.14);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:16px;cursor:pointer;transition:.2s}
+.light .card{background:white;color:#111}
+.card:active{transform:scale(.96)}
+.card .icon{font-size:28px}
+.card b{display:block;margin:6px 0 2px}
+.card small{opacity:.75;font-size:12px}
+.disclaimer{font-size:10px;opacity:.65;text-align:center;margin:16px 4px 6px;line-height:1.5}
+.bottom{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:406px;background:rgba(255,255,255,.18);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.25);border-radius:22px;display:flex;justify-content:space-around;padding:12px 6px;z-index:50}
+.light .bottom{background:rgba(255,255,255,.85)}
+.nav{text-align:center;font-size:11px;cursor:pointer;opacity:.6;line-height:1.3}
+.nav.active{opacity:1;color:#4ade80;font-weight:bold}
+.nav span{font-size:22px}
+/* Modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:100}
+.modal.show{display:flex}
+.modal-box{background:#0f2a4a;width:100%;max-width:430px;border-radius:22px 22px 0 0;padding:20px;max-height:88vh;overflow:auto}
+.light .modal-box{background:white;color:#111}
+.row{padding:14px;border-bottom:1px solid rgba(255,255,255,.12);cursor:pointer;display:flex;justify-content:space-between}
+.light .row{border-color:#eee}
+.orb{width:160px;height:160px;margin:20px auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a5f3fc,#3b82f6 45%,#7c3aed 80%);display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 0 50px #60a5fa}
+.orb.talking{animation:vib .4s infinite}
+@keyframes vib{0%{transform:scale(1)}50%{transform:scale(1.07)}100%{transform:scale(1)}}
+.chat-box{background:rgba(255,255,255,.12);border-radius:16px;padding:10px;margin-top:12px}
+.msg{background:rgba(255,255,255,.2);padding:8px 10px;border-radius:12px;margin:6px 0;font-size:14px}
+.note-area{width:100%;min-height:120px;border-radius:14px;padding:12px;border:none;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="app">
+<!-- TOP BAR -->
+<div class="top">
+<div class="logo"><span>🅰️</span>Alpha</div>
+<div class="search">🔍 <input id="searchUser" placeholder="Search by username / ID..."></div>
+<div class="top-right">
+<div class="glass" onclick="toggleMode()" title="Dark/Light">🌙</div>
+<div class="glass" onclick="openSetting()" title="Setting">⚙️</div>
+</div>
+</div>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="screen active">
+<div class="login-card">
+<h1>Alpha Talking AI</h1>
+<p>Speaking တိုးတက်ဖို့ AI သူငယ်ချင်း</p>
+<div class="tab"><div id="tabPhone" class="active" onclick="switchTab('phone')">📱 Phone</div><div id="tabEmail" onclick="switchTab('email')">📧 Email</div><div id="tabGuest" onclick="switchTab('guest')">👤 Guest</div></div>
+<div id="phoneBox">
+<input id="phoneInput" placeholder="Phone Number - 09xxxxxxxxx">
+<button class="btn" onclick="sendCode()">Send Code 6 လုံး</button>
+<div id="codeArea" style="display:none">
+<p style="font-size:13px">SMS ထဲက Code ၆ လုံးကို ရိုက်ပါ (စမ်းသပ်ရန်: 123456)</p>
+<div class="code-box"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"></div>
+<button class="btn" onclick="verifyCode()">Verify & Login</button>
+</div>
+</div>
+<div id="emailBox" style="display:none">
+<input id="emailInput" placeholder="Email - example@gmail.com">
+<button class="btn" onclick="sendCode()">Send Code to Email</button>
+</div>
+<div id="guestBox" style="display:none">
+<p>အကောင့်မဖွင့်ဘဲ Free စမ်းသုံးလို့ရတယ်</p>
+<button class="btn btn2" onclick="guestLogin()">Continue as Guest - Free 1 Week</button>
+</div>
+<p style="font-size:11px;opacity:.6">Free 1 ပတ် - ပြီးရင် ဆက်သုံးဖို့ Subscription လိုမယ်</p>
+</div>
+</div>
+
+<!-- HOME -->
+<div id="homeScreen" class="screen">
+<div class="welcome"><h2 id="welcomeText">မင်္ဂလာပါ! 👋</h2><p>ဒီနေ့ ဘာလေ့လာမလဲ? Topic တစ်ခုရွေးလိုက်</p></div>
+<div class="grid">
+<div class="card" onclick="openTopic('Travel')"><div class="icon">✈️</div><b>Travel</b><small>ခရီးသွားစကား • 120 Qs</small></div>
+<div class="card" onclick="openTopic('Hotel')"><div class="icon">🏨</div><b>Hotel</b><small>ဟိုတယ်မှာ • 95 Qs</small></div>
+<div class="card" onclick="openTopic('Interview')"><div class="icon">💼</div><b>Interview</b><small>အင်တာဗျူး • 150 Qs</small></div>
+<div class="card" onclick="openTopic('Restaurant')"><div class="icon">🍽️</div><b>Restaurant</b><small>စားသောက်ဆိုင် • 110 Qs</small></div>
+<div class="card" onclick="openTopic('Shopping')"><div class="icon">🛍️</div><b>Shopping</b><small>စျေးဝယ် • 80 Qs</small></div>
+<div class="card" onclick="openTopic('Daily Life')"><div class="icon">🏠</div><b>Daily Life</b><small>နေ့စဉ်စကား • 200 Qs</small></div>
+</div>
+<p class="disclaimer">ဒီ Application ထဲမှာ level တွေမသတ်မှတ်ပေးထားတာက speaking ပိုင်းတိုးတက်ဖို့သာအဓိကရည်ရွယ်တာဖြစ်လို့ပါ</p>
+<div id="topicDetail" class="chat-box" style="display:none"></div>
+</div>
+
+<!-- BOT -->
+<div id="botScreen" class="screen">
+<div style="display:flex;justify-content:space-between;align-items:center"><b>Bot - Live Chat</b><button onclick="stopBot()" style="background:#ef4444;color:white;border:none;padding:6px 12px;border-radius:20px;font-size:12px">🔴 OFF</button></div>
+<div class="orb" id="orb" onclick="toggleBotTalk()">Tap once to talk<br>တစ်ချက်နှိပ်</div>
+<p style="text-align:center;font-size:12px;opacity:.7" id="botStatus">Tap once = Start • Tap again = Stop • Live Transcript ON</p>
+<div style="text-align:center;font-size:18px;margin-top:4px">🎵 <span id="wave">〰️〰️〰️</span></div>
+<div class="chat-box" id="botChat"><div class="msg">Bot: Hello! Ask me anything!</div></div>
+<div style="display:flex;gap:8px;margin-top:10px"><input id="botInput" placeholder="Type message... Messenger လို" style="flex:1"><button class="btn" style="width:70px;margin:0" onclick="sendBotMsg()">Send</button></div>
+<p style="font-size:11px;opacity:.6;margin-top:6px">📷 Camera: <button onclick="alert('Camera ON - Front/Back ပြောင်းလို့ရတယ်')">ON</button> <button onclick="alert('Camera OFF')">OFF</button> • ဆိုင်းဘုတ်ပြပြီး မေးလို့ရတယ်</p>
+</div>
+
+<!-- NOTE -->
+<div id="noteScreen" class="screen">
+<h2>📝 Note</h2>
+<p style="font-size:12px;opacity:.7">Keyboard + Pen Board - လက်ရေးကို စာအဖြစ် Auto ပြောင်းမယ်</p>
+<div style="display:flex;gap:8px;margin-top:10px"><button class="btn" style="width:auto;padding:8px 14px" onclick="alert('Keyboard Mode')">⌨️ Keyboard</button><button class="btn btn2" style="width:auto;padding:8px 14px" onclick="alert('Pen Board Mode - လက်နဲ့ ရေးလို့ရပြီ')">✏️ Pen Board</button><button class="btn btn2" style="width:auto;padding:8px 14px" onclick="alert('Bot နဲ့ ပြောရင်း မှတ်မယ်')">🤖 Bot Note</button></div>
+<textarea class="note-area" id="noteText" placeholder="ဒီမှာ ရေးမှတ်လို့ရတယ်..."></textarea>
+<button class="btn" onclick="saveNote()">Save Note</button>
+<div id="savedNotes"></div>
+</div>
+
+<!-- CHAT -->
+<div id="chatScreen" class="screen">
+<h2>💬 Chat</h2><p style="font-size:12px;opacity:.7">ID နဲ့ Friend အပ်ပြီး စကားပြောလို့ရတယ် • Group ဖွဲ့လို့ရတယ် • Video Call မပါသေးဘူး</p>
+<div style="display:flex;gap:8px;margin-top:10px"><input id="friendId" placeholder="Friend ID ရိုက်ပါ"><button class="btn" style="width:90px;margin:0" onclick="addFriend()">Add</button></div>
+<div class="chat-box" id="friendList"><div class="msg">👤 Aye Chan - ID: 1001 - Online</div><div class="msg">👤 Ko Thant - ID: 1002 - Online</div></div>
+</div>
+
+<!-- PROFILE -->
+<div id="profileScreen" class="screen">
+<h2>👤 Profile</h2>
+<div class="chat-box" id="profileInfo">Guest User - Free Trial<br>ID: <b id="myId">GUEST-8821</b><br>Username ၇ ရက်တစ်ခါ ပြောင်းလို့ရတယ်</div>
+<input id="pName" placeholder="Name"><input id="pBio" placeholder="Bio"><input id="pHobby" placeholder="Hobby"><input id="pFood" placeholder="Favorite Food"><input id="pBirthday" placeholder="Birthday">
+<button class="btn" onclick="saveProfile()">Save Profile</button>
+</div>
+</div>
+
+<!-- BOTTOM 5 GLASS -->
+<div class="bottom">
+<div class="nav active" onclick="showScreen('home',this)"><span>🏠</span><br>Home</div>
+<div class="nav" onclick="showScreen('note',this)"><span>📝</span><br>Note</div>
+<div class="nav" onclick="showScreen('bot',this)"><span>🤖</span><br>Bot</div>
+<div class="nav" onclick="showScreen('chat',this)"><span>💬</span><br>Chat</div>
+<div class="nav" onclick="showScreen('profile',this)"><span>👤</span><br>Profile</div>
+</div>
+
+<!-- SETTING MODAL -->
+<div class="modal" id="settingModal" onclick="if(event.target==this) closeSetting()">
+<div class="modal-box">
+<h3>⚙️ Setting</h3>
+<div class="row" onclick="alert('Personal Detail: Phone/Email, Name, Photo, Bio, Hobby, Birthday, Fav Food ပြောင်းလို့ရတယ်')">1. Personal Detail <span>›</span></div>
+<div class="row" onclick="alert('Security: Where you login - Device 2 လုံး\\n• iPhone - 29 Dec 2026, 09:12:45\\n• Android - 28 Dec 2026, 20:05:12')">2. Security - Where you login <span>›</span></div>
+<div class="row" onclick="logout()"><span style="color:#fca5a5">Logout - အကောင့်ထွက်မယ်</span><span>›</span></div>
+<div class="row" onclick="deleteAccount()"><span style="color:#ef4444;font-weight:bold">Delete Account - Data အကုန်ပျက်မယ်</span><span>›</span></div>
+<button class="btn" onclick="closeSetting()">Close</button>
+</div>
+</div>
+
+<script>
+let curTab='phone', isBotTalking=false;
+function toggleMode(){ document.body.classList.toggle('light'); /* AI အသံမထွက်ဘူး - silent */ }
+function switchTab(t){ curTab=t; ['phone','email','guest'].forEach(x=>{ document.getElementById('tab'+x.charAt(0).toUpperCase()+x.slice(1)).classList.toggle('active',x==t); document.getElementById(x+'Box').style.display=x==t?'block':'none'; }); }
+function sendCode(){ document.getElementById('codeArea').style.display='block'; alert('Code 6 လုံး ပို့လိုက်ပြီ! စမ်းသပ်ရန် Code: 123456'); }
+function verifyCode(){ document.getElementById('loginScreen').classList.remove('active'); document.getElementById('homeScreen').classList.add('active'); document.getElementById('welcomeText').innerText='မင်္ဂလာပါ! Welcome 👋'; document.getElementById('myId').innerText='ALPHA-'+Math.floor(Math.random()*9000+1000); alert('Login အောင်မြင်ပြီ! ID ရပြီ'); }
+function guestLogin(){ document.getElementById('loginScreen').classList.remove('active'); document.getElementById('homeScreen').classList.add('active'); }
+function showScreen(n,el){ ['home','note','bot','chat','profile'].forEach(s=>document.getElementById(s+'Screen').classList.remove('active')); document.getElementById(n+'Screen').classList.add('active'); document.querySelectorAll('.nav').forEach(x=>x.classList.remove('active')); el.classList.add('active'); }
+function openSetting(){ document.getElementById('settingModal').classList.add('show'); }
+function closeSetting(){ document.getElementById('settingModal').classList.remove('show'); }
+function logout(){ closeSetting(); document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById('loginScreen').classList.add('active'); }
+function deleteAccount(){ if(confirm('တကယ် Delete လုပ်မလား? Data အကုန်ပျက်မယ်!')){ localStorage.clear(); logout(); alert('Account Deleted - Data အကုန်ပျက်သွားပြီ'); } }
+function openTopic(t){ let d=document.getElementById('topicDetail'); d.style.display='block'; d.innerHTML=`<b>${t} - Speaking Practice</b><br>Q1: Can you introduce about ${t}?<br>Q2: Fill blank: I want to go to ___ .<br>Q3: Choose correct: I ___ to hotel yesterday. (go/went)<br><button class='btn' onclick='alert(\"Bot နဲ့ လေ့ကျင့်မယ်\")'>Practice with Bot 🤖</button>`; }
+function toggleBotTalk(){ isBotTalking=!isBotTalking; document.getElementById('orb').classList.toggle('talking',isBotTalking); document.getElementById('botStatus').innerText=isBotTalking?'🟢 Talking... Tap again to stop':'Tap once = Start • Tap again = Stop'; if(isBotTalking) speakBot("Hello! Ask me anything, I will explain until you understand!"); else speechSynthesis.cancel(); }
+function stopBot(){ isBotTalking=false; document.getElementById('orb').classList.remove('talking'); speechSynthesis.cancel(); document.getElementById('botStatus').innerText='Stopped'; }
+function speakBot(txt){ let c=document.getElementById('botChat'); c.innerHTML+=`<div class='msg'>Bot: ${txt}</div>`; let u=new SpeechSynthesisUtterance(txt); u.lang='en-US'; speechSynthesis.speak(u); }
+function sendBotMsg(){ let v=document.getElementById('botInput').value; if(!v) return; let c=document.getElementById('botChat'); c.innerHTML+=`<div class='msg'>You: ${v}</div>`; document.getElementById('botInput').value=''; setTimeout(()=>speakBot("I understand! "+v+" means... Let me explain again for you!"),500); }
+function saveNote(){ let v=document.getElementById('noteText').value; if(!v) return; document.getElementById('savedNotes').innerHTML+=`<div class='chat-box'>${v}</div>`; document.getElementById('noteText').value=''; }
+function addFriend(){ let v=document.getElementById('friendId').value; if(!v) return; document.getElementById('friendList').innerHTML+=`<div class='msg'>👤 Friend ID ${v} - Request Sent</div>`; }
+function saveProfile(){ alert('Profile Saved! Username ကို 7 ရက်အကြာမှ ထပ်ပြောင်းလို့ရမယ်'); }
+</script>
+</body>
+</html>
